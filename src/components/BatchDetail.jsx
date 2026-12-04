@@ -7,7 +7,10 @@ import {
 } from '../lib/productEdit'
 import ProductImagePicker from './ProductImagePicker'
 import { getProductImageUrl } from '../lib/productImage'
-import { getArchiveStatusLabel } from '../lib/inventory'
+import {
+  formatLastConsumedAt,
+  getArchiveStatusLabel,
+} from '../lib/inventory'
 import { formatProductSize, PRODUCT_SIZE_UNITS } from '../lib/productSize'
 import ArchiveBatchActions from './ArchiveBatchActions'
 import InventoryOperationPanel from './InventoryOperationPanel'
@@ -382,6 +385,9 @@ export default function BatchDetail({
               {batch.storage_location}
             </p>
           )}
+          <p className="mt-2 text-xs text-slate-500">
+            上次消耗：{formatLastConsumedAt(batch.last_consumed_at)}
+          </p>
         </div>
       </div>
 

@@ -12,11 +12,11 @@ v0.3.5 — Mobile Gesture Navigation
 
 ## Current status
 
-completed / closed。Production iPhone PWA 用户最终验收通过，体验自然顺手，用户批准正式closeout。Sidebar自然左滑8/10成功、意外切换分类0次；偶发识别失败为用户已接受的非阻塞UX limitation，不再要求本版本修复。Safari与Production desktop未单独验收。
+v0.3.5 已 completed / closed；当前“批次最近消耗时间（`last_consumed_at`）”已完成本地实现、自动化验证与远程 Supabase migration 执行，待 Vercel Production 部署确认及真机验收，尚未冻结新版本号。
 
 ## Latest completed
 
-完成v0.3.5最终Production iPhone PWA验收与docs-only closeout记录。最新implementation / fix commit为`2662d72890d29398eb6fa6f3c353bfbb5af274aa`；此前171定向/348完整tests与build PASS，本轮只改治理文档，未重跑业务测试/build。详细PASS、历史失败/修复及8/10非阻塞限制见docs/TESTING.md。
+完成“批次最近消耗时间（`last_consumed_at`）”本地实现与远程 Supabase migration 执行（`20261204142000_add_batch_last_consumed_at.sql`）；完整自动化测试 29 files / 356 tests PASS，`npm run build` PASS（保留既有 >500 kB chunk 警告），`git diff --check` PASS。尚未完成 Production / iPhone PWA 真机验收。
 
 ## Deployment
 
@@ -53,11 +53,11 @@ Notes: Vercel uses Vite, root directory `.`, build command `npm run build`, outp
 
 ## Last verified
 
-2026-10-08：用户确认最终Production iPhone PWA验收PASS并批准closeout；Sidebar自然左滑8/10、误切分类0次，纵向滚动、分类点击及下一次tap PASS，主观评价自然顺手。保留此前171/348/build PASS与原>500 kB chunk警告。本轮docs-only，执行diff/治理/staged范围及正常Push Gate检查，不重跑测试/build；Safari与Production desktop未单独验收。
+2026-12-04：本地完成 `last_consumed_at` 实现，Vitest 29 files / 356 tests PASS，`npm run build` PASS，`git diff --check` PASS；用户已在远程 Supabase SQL Editor 执行 `20261204142000_add_batch_last_consumed_at.sql` 并确认成功。Production / iPhone PWA 验收待部署后执行。
 
 ## Next Action
 
-根据后续真实使用反馈评估下一项Backlog，不自动启动新版本。Sidebar偶发左滑识别失败为已接受的非阻塞UX limitation，不作为本版本待修复或阻塞项。
+确认本次 Vercel Production 部署成功后，在 Production / iPhone PWA 验证老批次显示“暂无消耗记录”、消耗扣减后“上次消耗”立即更新以及刷新/重开后持久化。
 
 ## Blockers
 
@@ -109,7 +109,8 @@ Notes: Vercel uses Vite, root directory `.`, build command `npm run build`, outp
 - v0.3.2 DB-first 后 Storage cleanup 失败是可见的 partial success；仅当前会话提供同一自有对象路径 retry，不自动重试 destructive RPC，不尝试删除外部 `image_url`。
 - v0.3.2 corrective fix 已让 standalone 图片删除与 Product deletion 共用 tri-state owned-path resolver / Storage remove primitive；用户已在 Production / iPhone PWA 验证自有 Storage object 实际删除和 active guard，均 PASS。`product-images` 的 authenticated owner-scoped INSERT / UPDATE / DELETE / SELECT policies 已由用户在 Production 验证。
 - v0.3.3 不新增 migration；复用现有 `status` 约束、v0.3.2 Product deletion RPC 与 Storage cleanup contract。
+- 2026-12-04 新增 `inventory_batches.last_consumed_at`（可空 `timestamptz`），仅在确认消耗扣减（`handleConsume`）时写入，补货合并/商品编辑/归档不改写；远程 Supabase migration `20261204142000_add_batch_last_consumed_at.sql` 已由用户在 SQL Editor 执行成功。
 
 ## Handoff Prompt
 
-v0.3.5 — Mobile Gesture Navigation is completed / closed with user-approved Production iPhone PWA acceptance on implementation/fix commit 2662d72890d29398eb6fa6f3c353bfbb5af274aa. Sidebar natural left swipe succeeded 8/10, accidental category selection was 0, vertical scroll and category/next tap passed; user described the interaction as natural. Preserve occasional recognition failure as an accepted non-blocking UX limitation, not a required v0.3.5 fix. Preserve prior FAIL/fix/PASS history and 171 targeted / 348 full / build PASS evidence. Safari and Production desktop were not separately accepted. Evaluate the next Backlog item from actual usage feedback; do not automatically start another version.
+v0.3.5 is completed / closed. On 2026-12-04, batch `last_consumed_at` (displaying last consumption time in BatchDetail and InventoryOperationPanel) was implemented and verified locally (29 files / 356 tests PASS, `npm run build` PASS), and the user executed `supabase/migrations/20261204142000_add_batch_last_consumed_at.sql` in remote Supabase. Next step is confirming Vercel Production deployment and verifying on Production / iPhone PWA.

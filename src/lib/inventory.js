@@ -83,6 +83,45 @@ export function planInventoryAddition({
   }
 }
 
+export function createConsumeBatchUpdate(nextQuantity, consumedAt = new Date()) {
+  const timestamp = consumedAt instanceof Date ? consumedAt : new Date(consumedAt)
+  if (Number.isNaN(timestamp.getTime())) {
+    throw new Error('消耗时间无效')
+  }
+
+  return {
+    quantity: normalizeQuantity(nextQuantity),
+    last_consumed_at: timestamp.toISOString(),
+  }
+}
+
+function pad2(value) {
+  return String(value).padStart(2, '0')
+}
+
+export function formatLastConsumedAt(value, now = new Date()) {
+  if (!value) return '暂无消耗记录'
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return '暂无消耗记录'
+
+  const reference = now instanceof Date ? now : new Date(now)
+  const timeText = `${pad2(date.getHours())}:${pad2(date.getMinutes())}`
+  const targetDay = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+  const today = new Date(
+    reference.getFullYear(),
+    reference.getMonth(),
+    reference.getDate(),
+  )
+  const dayDiff = Math.round((today.getTime() - targetDay.getTime()) / 86400000)
+
+  if (dayDiff === 0) return `今天 ${timeText}`
+  if (dayDiff === 1) return `昨天 ${timeText}`
+  if (date.getFullYear() === reference.getFullYear()) {
+    return `${pad2(date.getMonth() + 1)}-${pad2(date.getDate())} ${timeText}`
+  }
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())} ${timeText}`
+}
+
 export function createConsumedStatusUpdate(quantity) {
   if (normalizeQuantity(quantity) !== 0) {
     throw new Error('只有库存为 0 时才能标记为已消耗')

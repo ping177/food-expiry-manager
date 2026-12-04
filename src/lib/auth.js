@@ -222,6 +222,7 @@ export function createInventoryBatchesQuery(
         shelf_life_value,
         shelf_life_unit,
         expiry_date,
+        last_consumed_at,
         updated_at,
         storage_location,
         note,

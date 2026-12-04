@@ -75,7 +75,7 @@ describe('App auth integration source guards', () => {
     expect(appSource).toContain('planInventoryAddition')
     expect(appSource).toContain("view === 'add-inventory'")
     expect(appSource).toContain(".update({ quantity: plan.quantity })")
-    expect(appSource).toContain(".update({ quantity: normalizeQuantity(nextQuantity) })")
+    expect(appSource).toContain(".update(createConsumeBatchUpdate(nextQuantity))")
     expect(appSource).not.toContain('onUpdateQuantity={handleUpdateQuantity}')
     expect(appSource).not.toContain('onDecrement={handleDecrement}')
     expect(appSource).not.toContain('function handleUpdateQuantity')

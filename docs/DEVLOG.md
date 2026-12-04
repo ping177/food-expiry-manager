@@ -1,5 +1,16 @@
 # 开发日志
 
+## 2026-12-04
+
+### 批次最近消耗时间（`last_consumed_at`）本地实现
+
+- 新增向后兼容 migration `supabase/migrations/20261204142000_add_batch_last_consumed_at.sql` 并同步 `supabase/schema.sql`：在 `inventory_batches` 增加可空列 `last_consumed_at timestamptz`，不修改 RLS、RPC 或存量数据。
+- 在 `src/lib/inventory.js` 新增 `createConsumeBatchUpdate`（写入归一化 `quantity` 与 ISO `last_consumed_at`，不改 `status`）与 `formatLastConsumedAt`（本地 `今天 HH:mm` / `昨天 HH:mm` / `MM-DD HH:mm` / `YYYY-MM-DD HH:mm`，空值或无效值回退“暂无消耗记录”）。
+- 在 `src/lib/auth.js` 的 `createInventoryBatchesQuery` 中增加 `last_consumed_at` 查询字段；`src/App.jsx` 的 `handleConsume` 改为调用 `createConsumeBatchUpdate(nextQuantity)`，补货合并与标记归档保持原语义不改写该字段。
+- 在 `src/components/BatchDetail.jsx`（当前库存/归档数量卡片）与 `src/components/InventoryOperationPanel.jsx`（库存操作摘要卡片）中展示 `上次消耗：...`。
+- TDD 先补失败测试并确认 10 项按预期失败，实现后完整 `npm test` 29 files / 356 tests PASS，`npm run build` PASS（保留既有 >500 kB chunk 警告）。
+- 用户已在远程 Supabase SQL Editor 执行 `20261204142000_add_batch_last_consumed_at.sql`（Success）并授权 commit 与正常 push 到 `origin/main`；Production / iPhone PWA 真机验收待部署后执行。无新增依赖、无外部项目文件变更、未读取或打印 secrets。
+
 ## 2026-10-08
 
 ### v0.3.5 Final Docs-Only Closeout

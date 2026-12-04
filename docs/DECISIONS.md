@@ -504,3 +504,12 @@
   - Sidebar Swipe UX Fix Release：用户授权最终review通过后独立`fix: improve sidebar swipe close reliability` commit与正常origin/main push。业务代码/测试未变，沿用171/348/build证据，重跑diff/语法/治理/staged范围及正常Push Gate；按新SHA确认Production部署，再开展真机复验，不预报验收PASS，不关闭版本。
 
 - 2026-10-08 最终验收与docs-only closeout：用户确认自然左滑8/10成功、误切分类0次、纵向滚动与分类/下一次tap PASS，评价自然顺手并批准关闭v0.3.5。偶发左滑识别失败为已接受的非阻塞UX limitation，不再要求本版本修复，不把8/10扩写为9/10或100%。其余已确认功能见TESTING；Safari与Production desktop未单独验收。保留历史FAIL/fix/PASS及171/348/build证据，仅治理文档closeout，不调整阈值/实现，不自动启动下一版本。
+
+## D-039：使用可空 `inventory_batches.last_consumed_at` 记录批次最近消耗时间
+
+- 状态：已决定（本地实现完成，待 Supabase migration 执行与真实验收）
+- 日期：2026-12-04
+- 背景：日常消耗扣减后，页面无法看出上一笔消耗发生在何时，容易忘记当天是否已扣减库存。
+- 决策：在 `inventory_batches` 增加可空列 `last_consumed_at timestamptz`，仅在确认消耗扣减（`handleConsume`）时写入时间戳，并在 `BatchDetail` 与 `InventoryOperationPanel` 中以本地相对/日期时间格式展示（无记录显示“暂无消耗记录”）。
+- 原因：复用 `updated_at` 会被同到期日补货合并（`handleAddInventory`）和未来的批次编辑污染，可能把补货误判为已消耗；单列可空字段既保证语义准确，又无需事件日志表、不改 RLS/RPC、向后兼容存量数据。
+- 边界：不新增消耗流水表，不改变 `products` / `inventory_batches` 分离与独立批次原则，不修改 `delete_product_with_history` RPC 或 Storage 链路。

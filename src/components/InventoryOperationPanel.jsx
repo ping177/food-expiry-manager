@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
-import { prepareInventoryOperationUpdate } from '../lib/inventory'
+import {
+  formatLastConsumedAt,
+  prepareInventoryOperationUpdate,
+} from '../lib/inventory'
 
 export default function InventoryOperationPanel({
   batch,
@@ -118,6 +121,9 @@ export default function InventoryOperationPanel({
             <span className="ml-1 text-sm font-medium text-slate-500">
               {batch.unit}
             </span>
+          </p>
+          <p className="mt-1.5 text-xs text-slate-500">
+            上次消耗：{formatLastConsumedAt(batch.last_consumed_at)}
           </p>
         </div>
         <div className="rounded-2xl bg-cream p-3">

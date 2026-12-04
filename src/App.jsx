@@ -24,6 +24,7 @@ import {
 import { EXPIRY_WINDOW_OPTIONS } from './lib/expiryWindows'
 import { filterInventoryBatches } from './lib/inventoryFilters'
 import {
+  createConsumeBatchUpdate,
   createConsumedStatusUpdate,
   planInventoryAddition,
   normalizeQuantity,
@@ -641,7 +642,7 @@ export default function App() {
     try {
       const { data: updatedBatch, error: updateError } = await supabase
         .from('inventory_batches')
-        .update({ quantity: normalizeQuantity(nextQuantity) })
+        .update(createConsumeBatchUpdate(nextQuantity))
         .eq('id', batchId)
         .eq('status', 'active')
         .select('id')

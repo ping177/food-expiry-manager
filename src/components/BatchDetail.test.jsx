@@ -237,4 +237,26 @@ describe('BatchDetail', () => {
     expect(loadingHtml).toMatch(/删除整个商品[^<]*<\/button>/)
     expect(activeHtml).toMatch(/删除整个商品[^<]*<\/button>/)
   })
+
+  it('shows last consumed time fallback when the batch has not been consumed yet', () => {
+    const viewHtml = renderBatchDetail()
+    const opHtml = renderBatchDetail({ defaultMode: 'inventory-operation' })
+
+    expect(viewHtml).toContain('上次消耗：暂无消耗记录')
+    expect(opHtml).toContain('上次消耗：暂无消耗记录')
+  })
+
+  it('shows the formatted last consumed time in view and inventory-operation modes', () => {
+    const consumedAt = new Date(2024, 5, 15, 8, 5, 0).toISOString()
+    const viewHtml = renderBatchDetail({
+      batch: { ...batch, last_consumed_at: consumedAt },
+    })
+    const opHtml = renderBatchDetail({
+      defaultMode: 'inventory-operation',
+      batch: { ...batch, last_consumed_at: consumedAt },
+    })
+
+    expect(viewHtml).toContain('上次消耗：2024-06-15 08:05')
+    expect(opHtml).toContain('上次消耗：2024-06-15 08:05')
+  })
 })

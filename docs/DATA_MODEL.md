@@ -79,6 +79,7 @@ products (1) ──────< inventory_batches (N)
 | `storage_location` | `text` | 否 | 储存位置 |
 | `note` | `text` | 否 | 批次备注 |
 | `status` | `text` | 是 | 建议值：`active`、`consumed`、`discarded` |
+| `last_consumed_at` | `timestamptz` | 否 | 该批次最近一次执行消耗扣减的时间；新建或未消耗过时为 `null` |
 | `created_at` | `timestamptz` | 是 | 创建时间 |
 | `updated_at` | `timestamptz` | 是 | 最后更新时间 |
 
@@ -208,3 +209,9 @@ products (1) ──────< inventory_batches (N)
 - Archive 查询同时读取 `consumed` 与 `discarded`，两种历史状态继续使用同一张表和既有 RLS。
 - Archive 历史删除才执行 hard delete，并同时允许两种 archived 状态；Product deletion RPC 的
   `consumed / discarded` 白名单保持不变。
+
+## 批次最近消耗时间（`last_consumed_at`）检查
+
+- 新增向后兼容 migration `supabase/migrations/20261204142000_add_batch_last_consumed_at.sql`，在 `inventory_batches` 上增加可空列 `last_consumed_at timestamptz`（默认 `null`）。
+- 仅在确认执行消耗扣减（`handleConsume`）时写入 `last_consumed_at`；新建批次、同到期日补货合并、商品编辑及标记归档均不改写该字段。
+- 不新增事件日志表，不修改 RLS 策略与 `delete_product_with_history(uuid)` RPC，存量批次默认 `null` 并在前端显示“暂无消耗记录”。

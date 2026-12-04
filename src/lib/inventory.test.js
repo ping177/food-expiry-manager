@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  createConsumeBatchUpdate,
   createConsumedStatusUpdate,
   decrementQuantity,
+  formatLastConsumedAt,
   getArchiveStatusLabel,
   prepareInventoryOperationUpdate,
   planInventoryAddition,
@@ -176,5 +178,54 @@ describe('requireAffectedBatch', () => {
   it('returns the updated row when the database affected one batch', () => {
     const row = { id: 'batch-1' }
     expect(requireAffectedBatch(row)).toBe(row)
+  })
+})
+
+describe('createConsumeBatchUpdate', () => {
+  it('writes normalized quantity and an ISO last_consumed_at timestamp without changing status', () => {
+    const consumedAt = new Date('2026-12-04T06:15:30.000Z')
+    expect(createConsumeBatchUpdate('0', consumedAt)).toEqual({
+      quantity: 0,
+      last_consumed_at: '2026-12-04T06:15:30.000Z',
+    })
+  })
+
+  it('rejects negative quantities', () => {
+    expect(() => createConsumeBatchUpdate(-1, new Date('2026-12-04T06:15:30.000Z'))).toThrow(
+      '库存数量不能小于 0',
+    )
+  })
+})
+
+describe('formatLastConsumedAt', () => {
+  const reference = new Date(2026, 11, 4, 14, 30, 0)
+
+  it('returns fallback text when no consumption timestamp exists or value is invalid', () => {
+    expect(formatLastConsumedAt(null, reference)).toBe('暂无消耗记录')
+    expect(formatLastConsumedAt(undefined, reference)).toBe('暂无消耗记录')
+    expect(formatLastConsumedAt('', reference)).toBe('暂无消耗记录')
+    expect(formatLastConsumedAt('not-a-date', reference)).toBe('暂无消耗记录')
+  })
+
+  it('formats same-day timestamps as 今天 HH:mm', () => {
+    const sameDay = new Date(2026, 11, 4, 9, 5, 0).toISOString()
+    expect(formatLastConsumedAt(sameDay, reference)).toBe('今天 09:05')
+  })
+
+  it('formats previous local calendar day timestamps as 昨天 HH:mm across midnight and year boundaries', () => {
+    const yesterday = new Date(2026, 11, 3, 23, 55, 0).toISOString()
+    expect(formatLastConsumedAt(yesterday, reference)).toBe('昨天 23:55')
+
+    const newYearNow = new Date(2026, 0, 1, 0, 5, 0)
+    const newYearsEve = new Date(2025, 11, 31, 23, 50, 0).toISOString()
+    expect(formatLastConsumedAt(newYearsEve, newYearNow)).toBe('昨天 23:50')
+  })
+
+  it('formats earlier same-year dates as MM-DD HH:mm and different-year dates as YYYY-MM-DD HH:mm', () => {
+    const earlierSameYear = new Date(2026, 10, 28, 8, 9, 0).toISOString()
+    expect(formatLastConsumedAt(earlierSameYear, reference)).toBe('11-28 08:09')
+
+    const previousYear = new Date(2025, 11, 3, 19, 45, 0).toISOString()
+    expect(formatLastConsumedAt(previousYear, reference)).toBe('2025-12-03 19:45')
   })
 })

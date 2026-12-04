@@ -37,6 +37,7 @@ create table if not exists public.inventory_batches (
   note text,
   status text not null default 'active'
     check (status in ('active', 'consumed', 'discarded')),
+  last_consumed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint shelf_life_fields_complete check (

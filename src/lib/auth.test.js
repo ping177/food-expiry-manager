@@ -57,6 +57,9 @@ describe('auth helpers', () => {
       ascending: false,
     })
 
+    expect(queries[0].select).toHaveBeenCalledWith(
+      expect.stringContaining('last_consumed_at'),
+    )
     expect(queries[0].eq).toHaveBeenCalledWith('status', 'active')
     expect(queries[0].order).toHaveBeenCalledWith('expiry_date', {
       ascending: true,
