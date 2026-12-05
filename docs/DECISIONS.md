@@ -507,7 +507,7 @@
 
 ## D-039：使用可空 `inventory_batches.last_consumed_at` 记录批次最近消耗时间
 
-- 状态：已决定（本地实现完成，待 Supabase migration 执行与真实验收）
+- 状态：已决定并完成线上验收（commit `16116e3`，2026-12-05 Production 实测 PASS）
 - 日期：2026-12-04
 - 背景：日常消耗扣减后，页面无法看出上一笔消耗发生在何时，容易忘记当天是否已扣减库存。
 - 决策：在 `inventory_batches` 增加可空列 `last_consumed_at timestamptz`，仅在确认消耗扣减（`handleConsume`）时写入时间戳，并在 `BatchDetail` 与 `InventoryOperationPanel` 中以本地相对/日期时间格式展示（无记录显示“暂无消耗记录”）。

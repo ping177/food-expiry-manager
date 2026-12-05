@@ -1,5 +1,13 @@
 # 开发日志
 
+## 2026-12-05
+
+### 批次最近消耗时间（`last_consumed_at`）Production 实测验收通过
+
+- 对应 implementation commit：`16116e3`（已推送至 `origin/main` 并部署到 Vercel Production）。
+- 用户在真实使用中确认：线上页面已展示对应字段，存量未消耗批次显示无记录回退文案，点击消耗后正常出现消耗时间，反馈体验良好。
+- 本轮仅同步治理文档（`PROJECT_STATE.md`、`DEVLOG.md`、`DECISIONS.md`），无业务代码、依赖或数据库变更，沿用 2026-12-04 完整 29 files / 356 tests 与 `npm run build` PASS 证据。
+
 ## 2026-12-04
 
 ### 批次最近消耗时间（`last_consumed_at`）本地实现

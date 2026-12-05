@@ -12,11 +12,11 @@ v0.3.5 — Mobile Gesture Navigation
 
 ## Current status
 
-v0.3.5 已 completed / closed；当前“批次最近消耗时间（`last_consumed_at`）”已完成本地实现、自动化验证与远程 Supabase migration 执行，待 Vercel Production 部署确认及真机验收，尚未冻结新版本号。
+completed / closed。v0.3.5 与增量功能“批次最近消耗时间（`last_consumed_at`，commit `16116e3`）”均已上线并通过用户真实使用验收；当前处于正常自用状态，未启动新版本。
 
 ## Latest completed
 
-完成“批次最近消耗时间（`last_consumed_at`）”本地实现与远程 Supabase migration 执行（`20261204142000_add_batch_last_consumed_at.sql`）；完整自动化测试 29 files / 356 tests PASS，`npm run build` PASS（保留既有 >500 kB chunk 警告），`git diff --check` PASS。尚未完成 Production / iPhone PWA 真机验收。
+完成“批次最近消耗时间（`last_consumed_at`，commit `16116e3`）”线上真机验收：远程 Supabase migration（`20261204142000_add_batch_last_consumed_at.sql`）已执行，Vercel Production 已上线；用户确认存量未消耗批次显示回退文案、点击消耗后正常出现消耗时间且体验良好。沿用此前 29 files / 356 tests 与 `npm run build` PASS 证据。
 
 ## Deployment
 
@@ -53,11 +53,11 @@ Notes: Vercel uses Vite, root directory `.`, build command `npm run build`, outp
 
 ## Last verified
 
-2026-12-04：本地完成 `last_consumed_at` 实现，Vitest 29 files / 356 tests PASS，`npm run build` PASS，`git diff --check` PASS；用户已在远程 Supabase SQL Editor 执行 `20261204142000_add_batch_last_consumed_at.sql` 并确认成功。Production / iPhone PWA 验收待部署后执行。
+2026-12-05：用户在 Production 环境实测 `last_consumed_at`（commit `16116e3`）通过：存量未消耗批次显示回退字段，点击消耗后正常出现消耗时间；沿用 2026-12-04 完整自动化测试 29 files / 356 tests 与 `npm run build` PASS 证据。
 
 ## Next Action
 
-确认本次 Vercel Production 部署成功后，在 Production / iPhone PWA 验证老批次显示“暂无消耗记录”、消耗扣减后“上次消耗”立即更新以及刷新/重开后持久化。
+继续正常自用，根据后续真实使用反馈评估下一项 Backlog，不自动启动新版本。
 
 ## Blockers
 
@@ -109,8 +109,8 @@ Notes: Vercel uses Vite, root directory `.`, build command `npm run build`, outp
 - v0.3.2 DB-first 后 Storage cleanup 失败是可见的 partial success；仅当前会话提供同一自有对象路径 retry，不自动重试 destructive RPC，不尝试删除外部 `image_url`。
 - v0.3.2 corrective fix 已让 standalone 图片删除与 Product deletion 共用 tri-state owned-path resolver / Storage remove primitive；用户已在 Production / iPhone PWA 验证自有 Storage object 实际删除和 active guard，均 PASS。`product-images` 的 authenticated owner-scoped INSERT / UPDATE / DELETE / SELECT policies 已由用户在 Production 验证。
 - v0.3.3 不新增 migration；复用现有 `status` 约束、v0.3.2 Product deletion RPC 与 Storage cleanup contract。
-- 2026-12-04 新增 `inventory_batches.last_consumed_at`（可空 `timestamptz`），仅在确认消耗扣减（`handleConsume`）时写入，补货合并/商品编辑/归档不改写；远程 Supabase migration `20261204142000_add_batch_last_consumed_at.sql` 已由用户在 SQL Editor 执行成功。
+- 2026-12-04 新增 `inventory_batches.last_consumed_at`（可空 `timestamptz`），仅在确认消耗扣减（`handleConsume`）时写入，补货合并/商品编辑/归档不改写；远程 Supabase migration `20261204142000_add_batch_last_consumed_at.sql` 已执行，commit `16116e3` 已于 2026-12-05 通过用户 Production 实测验收。
 
 ## Handoff Prompt
 
-v0.3.5 is completed / closed. On 2026-12-04, batch `last_consumed_at` (displaying last consumption time in BatchDetail and InventoryOperationPanel) was implemented and verified locally (29 files / 356 tests PASS, `npm run build` PASS), and the user executed `supabase/migrations/20261204142000_add_batch_last_consumed_at.sql` in remote Supabase. Next step is confirming Vercel Production deployment and verifying on Production / iPhone PWA.
+v0.3.5 and the incremental batch `last_consumed_at` feature (commit `16116e3`) are deployed to Production and verified by the user (existing batches show fallback text; consuming a batch records and displays the consumption timestamp). Automated baseline remains 29 files / 356 tests PASS and `npm run build` PASS. Continue normal usage and evaluate the next Backlog item from actual feedback; do not automatically start another version.
